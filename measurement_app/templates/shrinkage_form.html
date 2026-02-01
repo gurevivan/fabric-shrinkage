@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Система контроля усадки ткани</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2.2em;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        
+        header p {
+            font-size: 1em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .form-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .section-title {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 15px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .required::after {
+            content: " *";
+            color: #e74c3c;
+        }
+        
+        .measurement-type-toggle {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .toggle-btn {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            background: #e9ecef;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .toggle-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .fabric-schema {
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            padding: 25px;
+            margin: 25px 0;
+            position: relative;
+        }
+        
+        .schema-title {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+        }
+        
+        .fabric-container {
+            width: 100%;
+            height: 300px;
+            position: relative;
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+        }
+        
+        .whole-piece {
+            position: absolute;
+            top: 50px;
+            left: 50px;
+            right: 50px;
+            bottom: 50px;
+            border: 4px solid #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+        
+        .square {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            border: 3px solid #28a745;
+            background: rgba(40, 167, 69, 0.15);
+        }
+        
+        .square-left {
+            left: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        
+        .square-center {
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .square-right {
+            right: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        
+        .square-label {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #28a745;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .measurement-inputs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .measurement-input {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .measurement-input label {
+            font-size: 0.9em;
+            margin-bottom: 5px;
+            color: #666;
+        }
+        
+        .measurement-input input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .measurement-unit {
+            font-size: 0.8em;
+            color: #888;
+            margin-top: 3px;
+            text-align: center;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            text-align: center;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-save {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+        
+        .btn-save:hover {
+            box-shadow: 0 10px 20px rgba(40, 167, 69, 0.3);
+        }
+        
+        .btn-full {
+            width: 100%;
+        }
+        
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            animation: fadeIn 0.5s ease;
+            white-space: pre-line;
+        }
+        
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .error {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .duplicate-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .legend {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+        
+        .legend-whole { background: #667eea; }
+        .legend-square { background: #28a745; }
+        
+        @media (max-width: 768px) {
+            .content {
+                padding: 20px;
+            }
+            
+            header {
+                padding: 20px;
+            }
+            
+            header h1 {
+                font-size: 1.8em;
+            }
+            
+            .form-grid,
+            .measurement-inputs-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .whole-piece {
+                top: 30px;
+                left: 30px;
+                right: 30px;
+                bottom: 30px;
+            }
+            
+            .square {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .square-left {
+                left: 20px;
+            }
+            
+            .square-right {
+                right: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧵 Система контроля усадки ткани</h1>
+            <p>Измерение размеров ткани и квадратов для контроля усадки</p>
+        </header>
+        
+        <div class="content">
+            {% if success_message %}
+            <div class="message success">
+                {{ success_message }}
+            </div>
+            {% endif %}
+            
+            {% if error_message and 'Такое измерение уже существует' in error_message %}
+            <div class="message duplicate-error">
+                {{ error_message }}
+            </div>
+            {% elif error_message %}
+            <div class="message error">
+                {{ error_message }}
+            </div>
+            {% endif %}
+            
+            <form method="post" action="/measurements/form/" id="measurementForm">
+                <!-- Основные данные -->
+                <div class="form-section">
+                    <h2 class="section-title">📋 Основные данные</h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="batch_number" class="required">Номер партии:</label>
+                            <input type="text" id="batch_number" name="batch_number" required 
+                                   placeholder="Пример: P-2024-001" maxlength="100"
+                                   value="{{ form_data.batch_number if form_data else '' }}">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="fabric_type_id" class="required">Тип ткани:</label>
+                            <select id="fabric_type_id" name="fabric_type_id" required>
+                                <option value="">Выберите тип ткани</option>
+                                {% for fabric in fabrics %}
+                                <option value="{{ fabric.id }}" 
+                                    {% if form_data and form_data.fabric_type_id == fabric.id %}selected{% endif %}>
+                                    {{ fabric.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="part_rlo" class="required">Часть рулона:</label>
+                            <select id="part_rlo" name="part_rlo" required>
+                                <option value="">Выберите часть рулона</option>
+                                <option value="н-1" {% if form_data and form_data.part_rlo == 'н-1' %}selected{% endif %}>
+                                    Н-1 (начало 1)
+                                </option>
+                                <option value="н-2" {% if form_data and form_data.part_rlo == 'н-2' %}selected{% endif %}>
+                                    Н-2 (начало 2)
+                                </option>
+                                <option value="н-3" {% if form_data and form_data.part_rlo == 'н-3' %}selected{% endif %}>
+                                    Н-3 (начало 3)
+                                </option>
+                                <option value="с-1" {% if form_data and form_data.part_rlo == 'с-1' %}selected{% endif %}>
+                                    С-1 (середина 1)
+                                </option>
+                                <option value="с-2" {% if form_data and form_data.part_rlo == 'с-2' %}selected{% endif %}>
+                                    С-2 (середина 2)
+                                </option>
+                                <option value="с-3" {% if form_data and form_data.part_rlo == 'с-3' %}selected{% endif %}>
+                                    С-3 (середина 3)
+                                </option>
+                                <option value="к-1" {% if form_data and form_data.part_rlo == 'к-1' %}selected{% endif %}>
+                                    К-1 (конец 1)
+                                </option>
+                                <option value="к-2" {% if form_data and form_data.part_rlo == 'к-2' %}selected{% endif %}>
+                                    К-2 (конец 2)
+                                </option>
+                                <option value="к-3" {% if form_data and form_data.part_rlo == 'к-3' %}selected{% endif %}>
+                                    К-3 (конец 3)
+                                </option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="measurement_number" class="required">Номер измерения:</label>
+                            <select id="measurement_number" name="measurement_number" required>
+                                <option value="">Выберите номер</option>
+                                <option value="1" {% if form_data and form_data.measurement_number == 1 %}selected{% endif %}>
+                                    1 (первое измерение)
+                                </option>
+                                <option value="2" {% if form_data and form_data.measurement_number == 2 %}selected{% endif %}>
+                                    2 (второе измерение)
+                                </option>
+                                <option value="3" {% if form_data and form_data.measurement_number == 3 %}selected{% endif %}>
+                                    3 (третье измерение)
+                                </option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="required">Тип измерения:</label>
+                            <div class="measurement-type-toggle">
+                                <div class="toggle-btn" id="toggle-kroy" onclick="selectMeasurementType('крой')">
+                                    ✂️ Крой
+                                </div>
+                                <div class="toggle-btn" id="toggle-metki" onclick="selectMeasurementType('метки')">
+                                    📍 Метки
+                                </div>
+                            </div>
+                            <input type="hidden" id="measurement_type" name="measurement_type" required 
+                                   value="{{ form_data.measurement_type if form_data else 'крой' }}">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="measurement_date" class="required">Дата измерения:</label>
+                            <input type="date" id="measurement_date" name="measurement_date" 
+                                   required 
+                                   value="{{ form_data.measurement_date if form_data else today }}">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="operator_name">Оператор:</label>
+                            <input type="text" id="operator_name" name="operator_name" 
+                                   placeholder="Фамилия и инициалы"
+                                   value="{{ form_data.operator_name if form_data else '' }}">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="notes">Примечания:</label>
+                        <textarea id="notes" name="notes" rows="3" 
+                                  placeholder="Дополнительная информация...">{{ form_data.notes if form_data else '' }}</textarea>
+                    </div>
+                </div>
+                
+                <!-- Схема ткани -->
+                <div class="form-section">
+                    <h2 class="section-title">📐 Схема куска ткани</h2>
+                    <div class="fabric-schema">
+                        <h3 class="schema-title">Общий кусок ткани с тремя квадратами</h3>
+                        <div class="fabric-container">
+                            <div class="whole-piece">
+                                <div class="square square-left" onclick="focusMeasurement('square1_length')">
+                                    <div class="square-label">Левый</div>
+                                </div>
+                                <div class="square square-center" onclick="focusMeasurement('square2_length')">
+                                    <div class="square-label">Центральный</div>
+                                </div>
+                                <div class="square square-right" onclick="focusMeasurement('square3_length')">
+                                    <div class="square-label">Правый</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Легенда -->
+                        <div class="legend">
+                            <div class="legend-item">
+                                <div class="legend-color legend-whole"></div>
+                                <span>Общий кусок ткани (см)</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color legend-square"></div>
+                                <span>Квадраты (мм)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Измерения -->
+                <div class="form-section">
+                    <h2 class="section-title">📏 Измерения</h2>
+                    
+                    <!-- Измерения всего куска (см) -->
+                    <h3 style="color: #667eea; margin: 20px 0 10px 0;">Общий кусок ткани (сантиметры)</h3>
+                    <div class="measurement-inputs-grid">
+                        <div class="measurement-input">
+                            <label for="whole_piece_length">Длина всего куска:</label>
+                            <input type="number" id="whole_piece_length" name="whole_piece_length" 
+                                   required step="0.01" min="0.01" max="1000"
+                                   placeholder="0.00" 
+                                   value="{{ form_data.whole_piece_length if form_data else '94.00' }}">
+                            <div class="measurement-unit">см</div>
+                        </div>
+                        
+                        <div class="measurement-input">
+                            <label for="whole_piece_width">Ширина всего куска:</label>
+                            <input type="number" id="whole_piece_width" name="whole_piece_width" 
+                                   required step="0.01" min="0.01" max="1000"
+                                   placeholder="0.00"
+                                   value="{{ form_data.whole_piece_width if form_data else '147.00' }}">
+                            <div class="measurement-unit">см</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Измерения квадратов (мм) -->
+                    <h3 style="color: #28a745; margin: 30px 0 10px 0;">Квадраты (миллиметры)</h3>
+                    
+                    <h4 style="color: #28a745; margin: 15px 0 5px 0;">Левый квадрат</h4>
+                    <div class="measurement-inputs-grid">
+                        <div class="measurement-input">
+                            <label for="square1_length">Длина левого квадрата:</label>
+                            <input type="number" id="square1_length" name="square1_length" 
+                                   required step="0.01" min="0.01" max="500"
+                                   placeholder="0.00"
+                                   value="{{ form_data.square1_length if form_data else '350.00' }}">
+                            <div class="measurement-unit">мм</div>
+                        </div>
+                        
+                        <div class="measurement-input">
+                            <label for="square1_width">Ширина левого квадрата:</label>
+                            <input type="number" id="square1_width" name="square1_width" 
+                                   required step="0.01" min="0.01" max="500"
+                                   placeholder="0.00"
+                                   value="{{ form_data.square1_width if form_data else '350.00' }}">
+                            <div class="measurement-unit">мм</div>
+                        </div>
+                    </div>
+                    
+                    <h4 style="color: #28a745; margin: 15px 0 5px 0;">Центральный квадрат</h4>
+                    <div class="measurement-inputs-grid">
+                        <div class="measurement-input">
+                            <label for="square2_length">Длина центрального квадрата:</label>
+                            <input type="number" id="square2_length" name="square2_length" 
+                                   required step="0.01" min="0.01" max="500"
+                                   placeholder="0.00"
+                                   value="{{ form_data.square2_length if form_data else '350.00' }}">
+                            <div class="measurement-unit">мм</div>
+                        </div>
+                        
+                        <div class="measurement-input">
+                            <label for="square2_width">Ширина центрального квадрата:</label>
+                            <input type="number" id="square2_width" name="square2_width" 
+                                   required step="0.01" min="0.01" max="500"
+                                   placeholder="0.00"
+                                   value="{{ form_data.square2_width if form_data else '350.00' }}">
+                            <div class="measurement-unit">мм</div>
+                        </div>
+                    </div>
+                    
+                    <h4 style="color: #28a745; margin: 15px 0 5px 0;">Правый квадрат</h4>
+                    <div class="measurement-inputs-grid">
+                        <div class="measurement-input">
+                            <label for="square3_length">Длина правого квадрата:</label>
+                            <input type="number" id="square3_length" name="square3_length" 
+                                   required step="0.01" min="0.01" max="500"
+                                   placeholder="0.00"
+                                   value="{{ form_data.square3_length if form_data else '350.00' }}">
+                            <div class="measurement-unit">мм</div>
+                        </div>
+                        
+                        <div class="measurement-input">
+                            <label for="square3_width">Ширина правого квадрата:</label>
+                            <input type="number" id="square3_width" name="square3_width" 
+                                   required step="0.01" min="0.01" max="500"
+                                   placeholder="0.00"
+                                   value="{{ form_data.square3_width if form_data else '350.00' }}">
+                            <div class="measurement-unit">мм</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Кнопки действий -->
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-save btn-full">
+                        💾 Сохранить все измерения
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        // Выбор типа измерения
+        function selectMeasurementType(type) {
+            document.getElementById('measurement_type').value = type;
+            
+            // Обновляем кнопки
+            const kroyBtn = document.getElementById('toggle-kroy');
+            const metkiBtn = document.getElementById('toggle-metki');
+            
+            if (type === 'крой') {
+                kroyBtn.classList.add('active');
+                metkiBtn.classList.remove('active');
+            } else {
+                kroyBtn.classList.remove('active');
+                metkiBtn.classList.add('active');
+            }
+        }
+        
+        // Фокусировка на поле измерения при клике на квадрат
+        function focusMeasurement(fieldId) {
+            document.getElementById(fieldId).focus();
+        }
+        
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', function() {
+            // Инициализируем тип измерения из скрытого поля
+            const measurementType = document.getElementById('measurement_type').value;
+            selectMeasurementType(measurementType);
+            
+            // Устанавливаем сегодняшнюю дату если поле пустое
+            const dateInput = document.getElementById('measurement_date');
+            if (!dateInput.value) {
+                const today = new Date().toISOString().split('T')[0];
+                dateInput.value = today;
+            }
+            
+            // Выбираем первую ткань если не выбрана и нет сохраненных данных
+            const fabricSelect = document.getElementById('fabric_type_id');
+            if (fabricSelect.value === '' && fabricSelect.options.length > 1) {
+                fabricSelect.selectedIndex = 1;
+            }
+            
+            // Валидация формы
+            const form = document.getElementById('measurementForm');
+            form.addEventListener('submit', function(event) {
+                let valid = true;
+                const requiredInputs = form.querySelectorAll('[required]');
+                
+                requiredInputs.forEach(input => {
+                    if (!input.value.trim()) {
+                        input.style.borderColor = '#e74c3c';
+                        valid = false;
+                    } else {
+                        input.style.borderColor = '#ddd';
+                    }
+                });
+                
+                // Проверка числовых значений
+                const numberInputs = form.querySelectorAll('input[type="number"]');
+                numberInputs.forEach(input => {
+                    const value = parseFloat(input.value);
+                    if (value <= 0 || isNaN(value)) {
+                        input.style.borderColor = '#e74c3c';
+                        valid = false;
+                    }
+                });
+                
+                if (!valid) {
+                    event.preventDefault();
+                    alert('Пожалуйста, заполните все обязательные поля корректными значениями!');
+                }
+            });
+            
+            // Быстрые клавиши
+            document.addEventListener('keydown', function(event) {
+                // Ctrl+S - сохранить
+                if ((event.ctrlKey || event.metaKey) && event.key === 's') {
+                    event.preventDefault();
+                    document.getElementById('measurementForm').submit();
+                }
+                
+                // Enter переходит к следующему полю
+                if (event.key === 'Enter' && event.target.tagName === 'INPUT') {
+                    event.preventDefault();
+                    const inputs = Array.from(document.querySelectorAll('input, select, textarea'));
+                    const currentIndex = inputs.indexOf(event.target);
+                    if (currentIndex < inputs.length - 1) {
+                        inputs[currentIndex + 1].focus();
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

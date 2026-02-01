@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Измерения ткани - Все записи</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px 40px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .nav-links {
+            background: #f8f9fa;
+            padding: 15px 40px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+        
+        .nav-links a {
+            text-decoration: none;
+            color: #f5576c;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-links a:hover {
+            background: #f5576c;
+            color: white;
+        }
+        
+        .nav-links a.active {
+            background: #f5576c;
+            color: white;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .card h2 {
+            color: #f5576c;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #f5576c;
+            padding-bottom: 10px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card h3 {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .stat-card .value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #f5576c;
+        }
+        
+        .stat-card .unit {
+            font-size: 0.8em;
+            color: #888;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .search-box {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        .filters {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .filters select {
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            min-width: 150px;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(245, 87, 108, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+            box-shadow: 0 10px 20px rgba(108, 117, 125, 0.3);
+        }
+        
+        .btn-icon {
+            padding: 8px 12px;
+            font-size: 14px;
+        }
+        
+        .btn-icon i {
+            margin-right: 5px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        thead {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.9em;
+            letter-spacing: 0.5px;
+        }
+        
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .badge-start { background: #d4edda; color: #155724; }
+        .badge-middle { background: #fff3cd; color: #856404; }
+        .badge-end { background: #f8d7da; color: #721c24; }
+        
+        .badge-left { background: #cce5ff; color: #004085; }
+        .badge-right { background: #d1ecf1; color: #0c5460; }
+        .badge-center { background: #d4edda; color: #155724; }
+        
+        .badge-length { background: #e2e3e5; color: #383d41; }
+        .badge-width { background: #d1ecf1; color: #0c5460; }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 30px;
+        }
+        
+        .pagination button {
+            padding: 8px 16px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .pagination button:hover {
+            background: #f8f9fa;
+        }
+        
+        .pagination button.active {
+            background: #f5576c;
+            color: white;
+            border-color: #f5576c;
+        }
+        
+        .export-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: flex-end;
+        }
+        
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+        
+        .empty-state i {
+            font-size: 4em;
+            color: #ddd;
+            margin-bottom: 20px;
+        }
+        
+        .empty-state h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            color: #888;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @media (max-width: 1024px) {
+            .content {
+                padding: 20px;
+            }
+            
+            table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            header {
+                padding: 20px;
+            }
+            
+            header h1 {
+                font-size: 2em;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            .search-box {
+                min-width: 100%;
+            }
+            
+            th, td {
+                padding: 10px;
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Все измерения ткани</h1>
+            <p>Просмотр и анализ записанных данных измерений</p>
+        </header>
+        
+        <div class="nav-links">
+            <a href="/">📝 Новое измерение</a>
+            <a href="/measurements/" class="active">📊 Все измерения</a>
+            <a href="/api/docs" target="_blank">🔌 API документация</a>
+        </div>
+        
+        <div class="content">
+            {% if error_message %}
+            <div class="message error">
+                ❌ {{ error_message }}
+            </div>
+            {% endif %}
+            
+            <div class="card">
+                <h2>📈 Статистика измерений</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Всего измерений</h3>
+                        <div class="value">{{ stats.total_measurements|default(0) }}</div>
+                        <div class="unit">записей</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <h3>Уникальных партий</h3>
+                        <div class="value">{{ stats.unique_batches|default(0) }}</div>
+                        <div class="unit">партий</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <h3>Среднее значение</h3>
+                        <div class="value">{{ stats.average_value|default('0.00') }}</div>
+                        <div class="unit">ед. измерения</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <h3>Диапазон значений</h3>
+                        <div class="value">{{ stats.min_value|default('0.00') }} - {{ stats.max_value|default('0.00') }}</div>
+                        <div class="unit">мин - макс</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <h3>Период измерений</h3>
+                        <div class="value">
+                            {% if stats.first_measurement %}
+                                {{ stats.first_measurement.strftime('%d.%m') }} - {{ stats.last_measurement.strftime('%d.%m.%Y') }}
+                            {% else %}
+                                Нет данных
+                            {% endif %}
+                        </div>
+                        <div class="unit">даты</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <h3>Уникальных тканей</h3>
+                        <div class="value">{{ stats.unique_fabrics|default(0) }}</div>
+                        <div class="unit">типов</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>🔍 Поиск и фильтрация</h2>
+                <div class="controls">
+                    <div class="search-box">
+                        <input type="text" id="searchInput" placeholder="Поиск по партии или типу ткани...">
+                    </div>
+                    <div class="filters">
+                        <select id="filterPieceType">
+                            <option value="">Все куски рулона</option>
+                            <option value="н">Начало (н)</option>
+                            <option value="с">Середина (с)</option>
+                            <option value="к">Конец (к)</option>
+                        </select>
+                        
+                        <select id="filterLocation">
+                            <option value="">Все места</option>
+                            <option value="лево">Лево</option>
+                            <option value="право">Право</option>
+                            <option value="середина">Середина</option>
+                        </select>
+                        
+                        <select id="filterType">
+                            <option value="">Все типы</option>
+                            <option value="длина">Длина</option>
+                            <option value="ширина">Ширина</option>
+                        </select>
+                        
+                        <button class="btn" onclick="applyFilters()">🔍 Применить фильтры</button>
+                        <button class="btn btn-secondary" onclick="resetFilters()">🗑️ Сбросить</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>📋 Таблица измерений</h2>
+                
+                {% if measurements %}
+                <div style="overflow-x: auto;">
+                    <table id="measurementsTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Дата и время</th>
+                                <th>Партия</th>
+                                <th>Тип ткани</th>
+                                <th>Кусок</th>
+                                <th>Место</th>
+                                <th>Тип</th>
+                                <th>№</th>
+                                <th>Значение</th>
+                                <th>Создано</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for measurement in measurements %}
+                            <tr>
+                                <td>{{ measurement.id }}</td>
+                                <td>
+                                    {% if measurement.measurement_datetime %}
+                                        {{ measurement.measurement_datetime.strftime('%d.%m.%Y %H:%M') }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td><strong>{{ measurement.batch }}</strong></td>
+                                <td>{{ measurement.fabric_type }}</td>
+                                <td>
+                                    {% if measurement.piece_type == 'н' %}
+                                        <span class="badge badge-start">Начало</span>
+                                    {% elif measurement.piece_type == 'с' %}
+                                        <span class="badge badge-middle">Середина</span>
+                                    {% elif measurement.piece_type == 'к' %}
+                                        <span class="badge badge-end">Конец</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if measurement.measurement_location == 'лево' %}
+                                        <span class="badge badge-left">Лево</span>
+                                    {% elif measurement.measurement_location == 'право' %}
+                                        <span class="badge badge-right">Право</span>
+                                    {% elif measurement.measurement_location == 'середина' %}
+                                        <span class="badge badge-center">Середина</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if measurement.measurement_type == 'длина' %}
+                                        <span class="badge badge-length">Длина</span>
+                                    {% elif measurement.measurement_type == 'ширина' %}
+                                        <span class="badge badge-width">Ширина</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span style="
+                                        display: inline-block;
+                                        width: 30px;
+                                        height: 30px;
+                                        line-height: 30px;
+                                        text-align: center;
+                                        background: #f0f0f0;
+                                        border-radius: 50%;
+                                        font-weight: bold;
+                                    ">
+                                        {{ measurement.measurement_number }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <strong style="font-size: 1.1em;">
+                                        {{ "%.2f"|format(measurement.measurement_value) }}
+                                    </strong>
+                                </td>
+                                <td>
+                                    {% if measurement.created_at %}
+                                        {{ measurement.created_at.strftime('%d.%m.%Y') }}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="export-buttons">
+                    <button class="btn btn-icon" onclick="exportToCSV()">
+                        📁 Экспорт в CSV
+                    </button>
+                    <button class="btn btn-icon" onclick="exportToJSON()">
+                        📄 Экспорт в JSON
+                    </button>
+                    <a href="/api/measurements/?format=json" class="btn btn-icon" target="_blank">
+                        🔗 Получить API
+                    </a>
+                </div>
+                
+                {% else %}
+                <div class="empty-state">
+                    <div style="font-size: 4em; color: #ddd; margin-bottom: 20px;">📭</div>
+                    <h3>Нет данных измерений</h3>
+                    <p>Записей измерений пока не найдено. Добавьте первое измерение через форму ввода.</p>
+                    <a href="/" class="btn" style="margin-top: 20px;">➕ Добавить первое измерение</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <footer style="text-align: center; padding: 20px; color: #666; border-top: 1px solid #eee;">
+            <p>© 2024 Система измерений ткани | Показано записей: {{ measurements|length }}</p>
+            <p>Последнее обновление: {{ now().strftime('%d.%m.%Y %H:%M:%S') }}</p>
+        </footer>
+    </div>
+    
+    <script>
+        // Функции фильтрации
+        function applyFilters() {
+            const searchText = document.getElementById('searchInput').value.toLowerCase();
+            const pieceType = document.getElementById('filterPieceType').value;
+            const location = document.getElementById('filterLocation').value;
+            const type = document.getElementById('filterType').value;
+            
+            const table = document.getElementById('measurementsTable');
+            if (!table) return;
+            
+            const rows = table.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+            
+            for (let row of rows) {
+                const batch = row.cells[2].textContent.toLowerCase();
+                const fabric = row.cells[3].textContent.toLowerCase();
+                const piece = row.cells[4].querySelector('.badge')?.textContent || '';
+                const loc = row.cells[5].querySelector('.badge')?.textContent || '';
+                const measType = row.cells[6].querySelector('.badge')?.textContent || '';
+                
+                let showRow = true;
+                
+                // Поиск по тексту
+                if (searchText && !batch.includes(searchText) && !fabric.includes(searchText)) {
+                    showRow = false;
+                }
+                
+                // Фильтр по куску рулона
+                if (pieceType) {
+                    const pieceMap = { 'н': 'Начало', 'с': 'Середина', 'к': 'Конец' };
+                    if (piece !== pieceMap[pieceType]) showRow = false;
+                }
+                
+                // Фильтр по месту
+                if (location) {
+                    const locMap = { 'лево': 'Лево', 'право': 'Право', 'середина': 'Середина' };
+                    if (loc !== locMap[location]) showRow = false;
+                }
+                
+                // Фильтр по типу
+                if (type) {
+                    const typeMap = { 'длина': 'Длина', 'ширина': 'Ширина' };
+                    if (measType !== typeMap[type]) showRow = false;
+                }
+                
+                row.style.display = showRow ? '' : 'none';
+            }
+        }
+        
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('filterPieceType').value = '';
+            document.getElementById('filterLocation').value = '';
+            document.getElementById('filterType').value = '';
+            
+            const table = document.getElementById('measurementsTable');
+            if (!table) return;
+            
+            const rows = table.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+            for (let row of rows) {
+                row.style.display = '';
+            }
+        }
+        
+        // Экспорт данных
+        function exportToCSV() {
+            const table = document.getElementById('measurementsTable');
+            if (!table) return;
+            
+            let csv = [];
+            const rows = table.querySelectorAll('tr');
+            
+            for (let row of rows) {
+                const cells = row.querySelectorAll('th, td');
+                const rowData = Array.from(cells).map(cell => {
+                    // Очищаем текст от HTML тегов для ячеек с баджами
+                    let text = cell.textContent.trim();
+                    text = text.replace(/\n/g, ' ').replace(/\s+/g, ' ');
+                    // Экранируем кавычки
+                    text = text.replace(/"/g, '""');
+                    // Заключаем в кавычки если есть запятые
+                    return text.includes(',') ? `"${text}"` : text;
+                });
+                csv.push(rowData.join(','));
+            }
+            
+            const csvContent = csv.join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            
+            link.setAttribute('href', url);
+            link.setAttribute('download', `measurements_${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+        
+        function exportToJSON() {
+            const measurements = {{ measurements|tojson|safe }};
+            const jsonContent = JSON.stringify(measurements, null, 2);
+            const blob = new Blob([jsonContent], { type: 'application/json;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            
+            link.setAttribute('href', url);
+            link.setAttribute('download', `measurements_${new Date().toISOString().split('T')[0]}.json`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+        
+        // Автоматическое применение фильтров при вводе
+        document.getElementById('searchInput').addEventListener('input', applyFilters);
+        document.getElementById('filterPieceType').addEventListener('change', applyFilters);
+        document.getElementById('filterLocation').addEventListener('change', applyFilters);
+        document.getElementById('filterType').addEventListener('change', applyFilters);
+        
+        // Сортировка таблицы
+        document.addEventListener('DOMContentLoaded', function() {
+            const table = document.getElementById('measurementsTable');
+            if (table) {
+                const headers = table.querySelectorAll('th');
+                headers.forEach((header, index) => {
+                    if (index < headers.length - 1) { // Исключаем последнюю колонку
+                        header.style.cursor = 'pointer';
+                        header.addEventListener('click', () => sortTable(index));
+                    }
+                });
+            }
+        });
+        
+        function sortTable(columnIndex) {
+            const table = document.getElementById('measurementsTable');
+            const tbody = table.querySelector('tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            
+            rows.sort((a, b) => {
+                const aText = a.cells[columnIndex].textContent.trim();
+                const bText = b.cells[columnIndex].textContent.trim();
+                
+                // Пытаемся сравнить как числа
+                const aNum = parseFloat(aText);
+                const bNum = parseFloat(bText);
+                
+                if (!isNaN(aNum) && !isNaN(bNum)) {
+                    return aNum - bNum;
+                }
+                
+                // Иначе сравниваем как строки
+                return aText.localeCompare(bText);
+            });
+            
+            // Переставляем строки
+            rows.forEach(row => tbody.appendChild(row));
+        }
+    </script>
+</body>
+</html>
